@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>长按冲刺放技能设计稿</title>
-<meta name="description" content="Dash 职业武器技能改为长按冲刺触发：共同规则、15 个职业的触发条件和可以试玩的示意。">
+<title>职业属性与击杀链动作设计稿</title>
+<meta name="description" content="Dash 职业武器取消技能：职业之间只差属性加成，原来的技能动作变成红光闪避击杀链上的冲刺动画变体。含 16 个职业的属性、动作和可试玩示意。">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#151a1f,#eceff2);--mut:light-dark(#56616b,#a3adb6);--line:light-dark(#d9dee2,#2d353c);--soft:light-dark(#f1f4f5,#1a2026);--a:light-dark(#0b6e82,#5cc6da);--r:light-dark(#c42b3a,#ff7a85)}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px;-webkit-text-size-adjust:100%}
@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,"Pin
 button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);padding:0 16px}button{cursor:pointer}button:hover{border-color:var(--a)}:focus-visible{outline:3px solid var(--a);outline-offset:2px}
 .demo{margin-top:20px;border-radius:12px;overflow:hidden;background:#07191f;border:1px solid #24505c}.demo canvas{display:block;width:100%;height:300px;touch-action:none;cursor:pointer}
 .ctl{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 14px;border-top:1px solid #24505c}.ctl select,.ctl .re{background:#0f2c35;color:#eef6f8;border-color:#386673}.ctl label{display:flex;gap:8px;align-items:center}
-#dash{background:#eef6f8;color:#0c2a33;font-weight:700;min-width:190px;min-height:56px;border:0;touch-action:none;user-select:none;-webkit-user-select:none}#dash.on{background:#5cc6da}#say{flex:1 1 220px;font-size:15px;color:#c5d9de}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:9px 12px 9px 0;border-bottom:1px solid var(--line);white-space:nowrap}th{font-weight:600;color:var(--mut);font-size:14px}td.v{color:var(--a);font-weight:700}td.z{color:var(--line)}.sc{overflow-x:auto}.sc td:first-child,.sc th:first-child{position:sticky;left:0;background:var(--bg);padding-right:16px}.tag{display:flex;flex-wrap:wrap;gap:4px 14px}#dash{background:#eef6f8;color:#0c2a33;font-weight:700;min-width:190px;min-height:56px;border:0;touch-action:none;user-select:none;-webkit-user-select:none}#dash.on{background:#5cc6da}#say{flex:1 1 220px;font-size:15px;color:#c5d9de}
 .flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;list-style:none;margin:0;padding:0}.flow li{background:var(--soft);border-radius:10px;padding:14px 16px}.flow b{display:block}
 ul.r{margin:0;padding-left:20px;max-width:52em}.r li{margin:7px 0}
 article{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1fr) minmax(0,1.5fr);gap:10px 28px}.rl{grid-column:2/-1}.big{font-size:21px;font-weight:700;line-height:1.35;color:var(--a)}article dl{margin:0;display:grid;grid-template-columns:4.6em minmax(0,1fr);gap:4px 10px}dt{color:var(--mut)}dd{margin:0}
@@ -20,104 +20,126 @@ article{border-top:1px solid var(--line);padding:20px 0;display:grid;grid-templa
 .foot{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line)}.foot .w{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;padding-block:10px}#copy{background:var(--a);color:var(--bg);border-color:var(--a);font-weight:600}#out{width:100%;height:110px;display:none;font:14px/1.5 inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:8px}
 @media(max-width:820px){article{grid-template-columns:minmax(0,1fr)}.rl{grid-column:auto}.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.demo canvas{height:250px}}@media(max-width:460px){.flow{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<header class="hero"><div class="w"><h1>长按冲刺放技能</h1>
-<p>点一下照常冲刺。技能充满后，按下冲刺并按住不放，冲刺命中后技能马上接上。下面可以直接试，数值等你确认，游戏还没有改。</p>
-<div class="demo"><canvas id="cv" role="img" aria-label="长按冲刺示意：小人向右跑，冲向怪物"></canvas>
-<div class="ctl"><button id="dash" type="button">冲刺（点按 / 按住）</button><label for="cls">职业 <select id="cls"></select></label><button class="re" id="fill" type="button">直接充满</button><span id="say" aria-live="polite"></span></div></div>
-<p class="mut" style="margin-top:10px;font-size:14px">电脑也可以按住画面，或者选中冲刺按钮后按空格。带数字的大怪要打 3 下，它变红时按下就是闪避反杀。示意只用来看操作和节奏，不是游戏画面。</p></div></header>
+<header class="hero"><div class="w"><h1>职业只差属性，技能动作进击杀链</h1>
+<p>职业武器的技能全部取消，不再有充能、冷却和单独触发。职业之间的强弱只看属性加成。原来的技能动作和特效保留下来，变成红光闪避击杀链上普通冲刺的不同演法。</p>
+<div class="demo"><canvas id="cv" role="img" aria-label="击杀链示意：小人向右跑，和大怪交手，红光时闪避反杀并连杀"></canvas>
+<div class="ctl"><button id="dash" type="button">冲刺（点按 / 按住）</button><label for="cls">职业 <select id="cls"></select></label><button class="re" id="auto" type="button" aria-pressed="false">自动演示</button><span id="say" aria-live="polite"></span></div></div>
+<p class="mut" style="margin-top:10px;font-size:14px">试法：点按冲向大怪，它变红时按下并按住。也可以按住画面，或选中冲刺按钮后按空格。示意只用来看流程、节奏和属性差别，动作是简化画法，不是游戏画面。</p></div></header>
 <main class="w">
-<h2>一次按键怎么判断</h2>
-<ol class="flow"><li><b>按下</b>立刻冲刺，和现在一样，没有延迟。</li><li><b>按住到 0.25 秒</b>算长按。这是现在红光闪避连杀已经在用的时间。</li><li><b>冲刺命中后还按着</b>技能充满就接着放，松手就只是普通冲刺。</li><li><b>没充满</b>什么都不扣，圆环轻轻抖一下，冲刺照常。</li></ol>
+<h2>一次击杀链</h2>
+<ol class="flow"><li><b>打大怪</b>要打好几下的怪，快被打死时会变红反击一次，和现在一样。</li><li><b>红光时按下</b>闪开并反杀。这一下用职业自己的冲刺动作。</li><li><b>继续按住 0.25 秒</b>飞去多杀 1 只，还是用职业动作。</li><li><b>松手</b>停在反杀，不再多杀。</li></ol>
 <h2>共同规则</h2>
 <ul class="r">
-<li><b>怎么充能：</b>普通冲刺每杀 1 只怪充 1 格，充满为止。技能自己杀的怪不充能，避免无限接技能。</li>
-<li><b>和现在的长按连杀合在一起：</b>红光时按下闪避反杀，额外充 2 格。继续按住，照旧多飞去杀 1 只；这时技能是满的，就再接着放技能。一次按住全部打完。</li>
-<li><b>找得到怪才放：</b>接技能时在前方 185 距离内找怪，和现在的连锁一样远。现有关卡相邻两只怪约 95% 在这个距离内（336 段里有 320 段）。找不到就不扣充能，按着跑到怪面前会自动放出。</li>
-<li><b>要打好几下的怪：</b>伤害技能可以直接打在它身上。连锁技能要等这只怪死了才放，充能留着。</li>
-<li><b>一次按住只放一次。</b>想再放要松手重按。开着自动冲刺时例外：按住不放，每次充满都会放；不按就不放。</li>
-<li><b>不会误放的地方：</b>Boss 对峙、斩击挑战、箱子和新手教程里不放技能，也不扣充能。</li>
-<li><b>充能保留多久：</b>过关保留，死亡重来时直接给满，方便开局就用。</li>
-<li><b>变异“技能提前”：</b>提前 1、2、3 次改成少充 1、2、3 格，最少 2 格；冷却和跑动类改成少 0.5、1、1.5 秒。</li>
-<li><b>界面：</b>沿用现在的技能圆环，位置和大小不变。没满显示还差几格，满了发亮，手机上的 DASH 按钮边缘也一起亮。</li>
-<li><b>不变的：</b>技能动画、特效和伤害倍率都用现在的成品。旧的触发方式（每几次冲刺、二段跳、起跳、站着不动）全部去掉。</li></ul>
-<h2>15 个职业的条件</h2>
-<p class="mut">“强度”按不闪避、每按一次杀一只来算。红光闪避打得好会更强。最弱猎人没有技能，只保留红光后的长按连杀。</p>
+<li><b>击杀链人人相同：</b>职业武器和普通武器一样，反杀后按住多杀 1 只。判定、伤害、飞行速度和落点都不变，只换动作和特效。</li>
+<li><b>其他时候都是普通冲刺：</b>一下就死的小怪、普通点击、自动冲刺、Boss 对峙，都不播职业变体。</li>
+<li><b>动作按飞行时间放：</b>怪距 64–112，飞一段约 0.22–0.39 秒。每个动作截取最有力的一段，武器碰到怪的那一帧对准穿过怪的那一刻，位移由冲刺负责，动作本身不移动。优先截取现有的技能动作，不合适的（多数反杀动作、潜行步）再新做。</li>
+<li><b>特效用现成的：</b>用每个技能现在的特效，跟着缩短，不做新素材。自己看到的保持完整亮度，别人看到的减弱，和现在一样。</li>
+<li><b>取消的内容：</b>所有按次数、按概率、蓄力、起跳触发的技能，技能圆环，“结束飞行”按钮，跑动蓄势和击杀后的临时加速。原来的二段跳和三段跳变成“跳跃”属性。</li>
+<li><b>属性怎么算：</b>和尾迹、装备、药水的加成相乘或相加，按它们现在的算法。攻击 +50% 就是每打 2 下多算 1 下。</li>
+<li><b>变异要跟着改：</b>“技能提前”没有技能可提前了，改成攻击 +10% / 20% / 30%。“冲刺后有概率多连锁”是变异自己的效果，不动。</li></ul>
+<h2>属性总表</h2>
+<p class="mut">稀有度越高，属性越多、数值越大。基准：跑速 60，冲刺距离 145，红光 0.5 秒。</p>
+<div class="sc" style="margin-top:12px"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+<h2>每个职业的动作</h2>
 <div id="list" style="margin-top:18px"></div>
-<h2>要特别留意的 3 点</h2>
-<ul class="r"><li><b>整体更看操作。</b>现在不用管就会触发的技能，以后不按住就没有。只点按的玩家会变弱。</li><li><b>君主容器和影子君主改动最大。</b>两个技能合到一个按键上，用分段充能区分。</li><li><b>数值还没试玩。</b>加速类（搬运工、坦克、狂战士）的强度取决于击杀速度，装进测试版后要实测再调。</li></ul>
+<h2>改完以后会有的变化</h2>
+<ul class="r"><li><b>清小怪会变慢。</b>星落射手现在每次冲刺杀 2 只，霜之君主继承者杀 3 只，君主容器每 5 次还能飞 3.5 秒。以后一次冲刺都只杀 1 只。上面高稀有度的属性给得比较大，就是为了补这一块，但补不满。</li><li><b>等级高时很少看到职业动作。</b>一下就死的怪没有红光，也就没有击杀链。职业动作主要出现在同级或更难的关。</li><li><b>已有玩家会感觉到削弱。</b>抽到高稀有度职业的人原来买的是技能，上线时要在更新说明里讲清楚。</li><li><b>数值没有试玩过。</b>冲刺距离和攻击最影响难度，装进测试版后要按关卡实测再调。</li></ul>
 </main>
 <div class="foot"><div class="w"><span id="cnt"></span><button id="copy" type="button">复制确认结果</button><textarea id="out" readonly aria-label="确认结果"></textarea></div></div>
 <script>{
-// c: 条件  h: 长按效果  n: 现在  p: 保留的被动  s: 强度   sim: 示意用的参数
+const A=[['atk','攻击','%'],['run','跑速','%'],['rng','冲刺距离','%'],['win','红光时间','s'],['cmb','连击','n'],['mana','魔力','%'],['luck','幸运','%'],['jump','跳跃','n'],['rev','复活','n']];
+// id, 名字, 稀有度, 属性, 反杀, 连杀, 原来的技能, 画法, 颜色
 const D=[
-['rule','共同规则','','', '','','',null],
-['mage','学徒法师','双重魔弹','充 5 格','这次击杀额外 +3 连击','每次击杀 50% 概率多 1 连击','无','每杀平均多 0.5 连击 → 0.6',{need:5,t:'combo',v:3}],
-['porter','搬运工','补给冲刺','冷却 8 秒','速度 +40%，持续 4 秒，冲刺不会打断。不需要目标','3 秒不冲刺后 +40%，一冲刺就没了','无','不用再停手等 3 秒',{cd:8,t:'speed',v:1.4,d:4}],
-['hammer','锤斗士','跃击粉碎','冷却 4 秒','跃向下一只怪砸地，震波范围内每只怪受 2 倍伤害','空中再跳一次后砸地，没有冷却','二段跳保留，只是跳','单次不变，次数变少',{cd:4,t:'hit',v:1}],
-['lancer','门之枪兵','枪骑冲锋','累计跑动 1.5 秒','锁定下一只怪突刺，2 倍伤害。冲刺飞行的时间不算跑动','连续跑 1.5 秒后靠近怪自动突刺','跑 1.5 秒后速度 +30%','基本不变，改成自己决定何时出枪',{run:1.5,t:'hit',v:1}],
-['assassin','潜行刺客','潜行步','冷却 3 秒','消失后出现在下一只怪身后，2 倍伤害','起跳时前方有怪就触发，没有冷却','跳得更高、下落更慢','单次不变，次数变少',{cd:3,t:'hit',v:1}],
-['tanker','铁壁坦克','势不可挡','充 5 格，或红光闪避 1 次直接充满','速度 +25%，持续 3 秒。不需要目标','每 5 次冲刺，速度 +15%，持续 2 秒','无','略强，奖励敢等红光的打法',{need:5,full:1,t:'speed',v:1.25,d:3}],
-['ranger','弹射游侠','弹射箭','充 5 格','连锁 2 只怪','每 5 次冲刺连锁 1 只','二段跳','每按平均多杀 0.2 → 0.4，只多 1 只不值得按住',{need:5,t:'chain',v:2}],
-['hound','驯犬师','狂食','充 5 格','接下来 5 次击杀，连击 ×3。期间不充能','每次击杀连击 ×2','高跳','平均都是 ×2，变成有爆发的节奏',{need:5,t:'combo3',v:5}],
-['berserker','狂战士','暴走','充 5 格','速度 +45%，持续 6 秒。不需要目标','每次击杀速度 +30%，持续 2 秒','跑 1.5 秒后速度 +30%','更猛，但不再一直有',{need:5,t:'speed',v:1.45,d:6}],
-['saint','圣女','连锁祝福','充 3 格','连锁 2 只怪','每 3 次冲刺连锁 2 只','二段跳','每按平均多杀 0.67，不变',{need:3,t:'chain',v:2}],
-['archer','星落射手','星落齐射','充 4 格','连锁 4 只怪','每次冲刺连锁 1 只','空中步','每按平均多杀 1，不变，改成攒着一次齐射',{need:4,t:'chain',v:4}],
-['blood','血骑士','猩红收割','充 8 格','收割最多 5 只怪，距离 260','每 10 次冲刺收割最多 5 只','二段跳；每次击杀速度 +30%','每按平均多杀 0.5 → 0.63',{need:8,t:'chain',v:5}],
-['ruler','君主容器','双重审判 / 光之翼','两段：充 2 格 / 充 6 格','2 格：两刀各 2 倍伤害，依次砍接下来的 2 只怪。6 格：光之翼飞行 3.5 秒，沿途 2 倍伤害。长按放当前能放的最高一段，想等光之翼就先点按','每次冲刺都是两刀；每 5 次冲刺飞行 3.5 秒','空中步；跑动加速；普通攻击算 2 下','双重审判平均多杀 1，不变；光之翼从每 5 次变成 6 次，而且二选一，会弱一些',{need:6,st:[2,6],t:'ruler'}],
-['frost','霜之君主继承者','冰川连锁','充 3 格','连锁 6 只怪','每次冲刺连锁 2 只','空中步；每轮 1 次冰封复活','每按平均多杀 2，不变',{need:3,t:'chain',v:6}],
-['shadow','影子君主','连锁斩 + 超级蓄力','四段：充 2 / 4 / 6 / 8 格','一次连斩 2 / 4 / 6 / 8 只怪，攒得越多斩得越多，放出时全部用掉','每次冲刺连锁 1 只；站着不动约 2 秒蓄力，点击斩最多 8 只','二段跳','每按平均多杀 1，不变；不用再站着不动冒险，也少了额外蓄力',{need:8,st:[2,4,6,8],t:'super'}]];
-const $=i=>document.getElementById(i),K='dash-hold-skill-v1';let V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
-$('list').innerHTML=D.map(([id,n,k,c,h,now,p,s])=>`<article id="${id}">`+(id=='rule'?`<h3>共同规则</h3><p class="rl">上面的按键判断和共同规则。</p>`:`<div><h3>${n}</h3><p>${k}</p><button type="button" data-try="${id}" style="margin-top:8px">试这个职业</button></div><div><small>触发条件</small><p class="big">${c}</p></div><dl><dt>长按</dt><dd>${h}</dd><dt>现在</dt><dd class="mut">${now}</dd><dt>保留</dt><dd class="mut">${p}</dd><dt>强度</dt><dd>${s}</dd></dl>`)+`<div class="vote"><button type="button" class="ok" data-v="ok">确认</button><button type="button" class="no" data-v="no">要改</button><input id="m-${id}" aria-label="${n}的修改意见" placeholder="想改什么（可不填）"></div></article>`).join('');
-const name=i=>D[i][1],save=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}paint()};
-function paint(){let a=0,b=0;D.forEach(([id])=>{const o=V[id]||{};document.querySelectorAll(`#${id} [data-v]`).forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==o.v));if(o.v=='ok')a++;if(o.v=='no')b++});$('cnt').textContent=`确认 ${a} · 要改 ${b} · 未选 ${D.length-a-b}`}
-D.forEach(([id])=>{const m=$('m-'+id);m.value=(V[id]||{}).m||'';m.oninput=()=>{(V[id]=V[id]||{}).m=m.value;save()}});
-$('list').onclick=e=>{const t=e.target;if(t.dataset.v){const id=t.closest('article').id,o=V[id]=V[id]||{};o.v=o.v==t.dataset.v?'':t.dataset.v;save()}if(t.dataset.try){$('cls').value=t.dataset.try;reset();scrollTo({top:0,behavior:'smooth'})}};
-$('copy').onclick=async()=>{const x='长按冲刺技能确认结果\n'+D.map(([id,n],i)=>{const o=V[id]||{};return`${i}. ${n}：${o.v=='ok'?'确认':o.v=='no'?'要改':'未选'}${o.m?'，'+o.m:''}`}).join('\n');try{await navigator.clipboard.writeText(x);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制确认结果',1500)}catch(e){$('out').style.display='block';$('out').value=x;$('out').select()}};
+['base','最弱猎人','普通',{},'普通冲刺斩','普通冲刺斩','没有技能','slash','#eef6f8'],
+['mage','学徒法师','罕见',{mana:25},'侧身甩出一颗魔弹，人跟着穿过','双重魔弹：左右手各甩一颗，在怪身上先后炸开','双重魔弹','bolt','#8ab4ff'],
+['porter','搬运工','罕见',{run:20},'压低身子猛冲，用肩撞开','补给冲刺：脚下拖出速度线，撞飞怪后不停步','补给冲刺','rush','#ffd27a'],
+['hammer','锤斗士','稀有',{atk:25,jump:1},'抡锤横扫','跃击粉碎：身体跃起，落点砸在怪身上，地面震开一圈','跃击粉碎','smash','#ffb066'],
+['lancer','门之枪兵','稀有',{run:10,rng:15},'枪尖向前，直线突刺','枪骑冲锋：整个人和枪成一条线贯穿，枪芒收尾','枪骑冲锋','lance','#9fe3ff'],
+['assassin','潜行刺客','史诗',{run:15,win:.1,jump:1},'原地留下残影，从怪侧面切过','潜行步：消失，出现在怪身后时刀光才亮','潜行步','blink','#b79bff'],
+['tanker','铁壁坦克','史诗',{atk:25,win:.15},'举盾顶开怪的攻击再撞过去','势不可挡：盾在前全身冲撞，正面推开气浪','势不可挡','shield','#ffe08a'],
+['ranger','弹射游侠','史诗',{rng:20,jump:1},'侧滑中射一箭，人随箭穿过','弹射箭：箭从刚倒下的怪身上弹向下一只，人跟着到','弹射箭','arrow','#9be7a6'],
+['hound','驯犬师','传说',{cmb:1,luck:15,jump:1},'猎犬从身侧扑出咬住怪','狂食：两只猎犬一左一右同时撕咬，人从中间穿过','狂食','hound','#ff9d6b'],
+['berserker','狂战士','传说',{atk:50,run:25},'双手抡斧斜劈','暴走：红色气焰裹身，连转两圈砍过去','暴走','spin','#ff6b5e'],
+['saint','圣女','传说',{win:.1,mana:40,jump:1},'权杖前指，光印推开怪','连锁祝福：光链从倒下的怪连到下一只，把人拉过去','连锁祝福','link','#fff0a8'],
+['archer','星落射手','神话',{rng:35,luck:25,jump:2},'腾空拉弓，近身一箭','星落齐射：滑翔中射出一排箭，在怪身上落成一片星光','星落齐射','volley','#a9c7ff'],
+['blood','血骑士','神话',{atk:75,run:30,jump:1},'大剑上挑，带出血色弧光','猩红收割：一整圈血色镰光扫过，怪身上的光收回剑里','猩红收割','slash','#ff3b5c'],
+['ruler','君主容器','觉醒',{atk:100,run:30,rng:20,jump:2},'双重审判第一刀：横斩','双重审判第二刀：背后展开光之翼滑翔，落下重斩','双重审判、光之翼','wings','#ffe9a0'],
+['frost','霜之君主继承者','觉醒',{win:.15,mana:60,jump:2,rev:1},'长枪横扫，怪被冻住再碎开','冰川连锁：脚下冰面一路铺到下一只，冰刺从地面顶起','冰川连锁','ice','#7fe3ff'],
+['shadow','影子君主','觉醒',{atk:100,win:.1,cmb:1,jump:1},'连锁斩：双刀交叉切过','超级蓄力的收刀斩：影子先到，本体随后，一道长斩线贯穿','连锁斩、超级蓄力','shadow','#c08bff']];
+const $=i=>document.getElementById(i),K='dash-class-stats-v1',fmt=(v,u)=>u=='%'?`+${v}%`:u=='s'?`+${v} 秒`:`+${v}`;let V={};try{V=JSON.parse(localStorage.getItem(K)||'{}')}catch(e){}
+$('th').innerHTML='<tr><th>职业</th><th>稀有度</th>'+A.map(a=>`<th>${a[1]}</th>`).join('')+'</tr>';
+$('tb').innerHTML=D.map(d=>`<tr><td>${d[1]}</td><td class="mut">${d[2]}</td>`+A.map(([k,,u])=>d[3][k]?`<td class="v">${fmt(d[3][k],u)}</td>`:'<td class="z">–</td>').join('')+'</tr>').join('');
+const X=[['rule','共同规则和属性总表'],...D.slice(1)];
+const vote=(id,n)=>`<div class="vote"><button type="button" class="ok" data-v="ok">确认</button><button type="button" class="no" data-v="no">要改</button><input id="m-${id}" aria-label="${n}的修改意见" placeholder="想改什么（可不填）"></div>`;
+$('list').innerHTML=X.map(d=>`<article id="${d[0]}">`+(d[0]=='rule'?`<h3>${d[1]}</h3><p class="rl">上面的规则、取消的内容和属性数值。</p>`:`<div><h3>${d[1]}</h3><p class="mut">${d[2]} · 原技能：${d[6]}</p><button type="button" data-try="${d[0]}" style="margin-top:8px">看示意</button></div><div class="tag">${A.filter(a=>d[3][a[0]]).map(a=>`<span><small>${a[1]}</small> <b class="big">${fmt(d[3][a[0]],a[2])}</b></span>`).join('')}</div><dl><dt>反杀</dt><dd>${d[4]}</dd><dt>连杀</dt><dd>${d[5]}</dd></dl>`)+vote(d[0],d[1])+'</article>').join('');
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(V))}catch(e){}paint()};
+function paint(){let a=0,b=0;X.forEach(([id])=>{const o=V[id]||{};document.querySelectorAll(`#${id} [data-v]`).forEach(e=>e.setAttribute('aria-pressed',e.dataset.v==o.v));if(o.v=='ok')a++;if(o.v=='no')b++});$('cnt').textContent=`确认 ${a} · 要改 ${b} · 未选 ${X.length-a-b}`}
+X.forEach(([id])=>{const m=$('m-'+id);m.value=(V[id]||{}).m||'';m.oninput=()=>{(V[id]=V[id]||{}).m=m.value;save()}});
+$('list').onclick=e=>{const t=e.target;if(t.dataset.v){const id=t.closest('article').id,o=V[id]=V[id]||{};o.v=o.v==t.dataset.v?'':t.dataset.v;save()}if(t.dataset.try){$('cls').value=t.dataset.try;reset();setAuto(true);scrollTo({top:0,behavior:'smooth'})}};
+$('copy').onclick=async()=>{const x='职业属性与击杀链动作确认结果\n'+X.map(([id,n],i)=>{const o=V[id]||{};return`${i}. ${n}：${o.v=='ok'?'确认':o.v=='no'?'要改':'未选'}${o.m?'，'+o.m:''}`}).join('\n');try{await navigator.clipboard.writeText(x);$('copy').textContent='已复制';setTimeout(()=>$('copy').textContent='复制确认结果',1500)}catch(e){$('out').style.display='block';$('out').value=x;$('out').select()}};
 paint();
 // ---- 示意 ----
-$('cls').innerHTML=D.slice(1).map(d=>`<option value="${d[0]}">${d[1]}：${d[2]}</option>`).join('');$('cls').value='archer';
-const cv=$('cv'),g=cv.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);let S,C,P={down:false,at:0,used:false},last=0,shake=0;
-function say(t){$('say').textContent=t}
-function reset(){C=D.find(d=>d[0]==$('cls').value)[8];S={x:0,y:0,mode:'run',mons:[],k:0,ready0:0,runT:0,cd:0,buff:0,bv:1,c3:0,q:[],fly:0,t:0,press:0,kill:0,sk:0,combo:0,fx:[],n:0,skill:false};let x=70;for(let i=0;i<10;i++){add(x);x+=R(64,112)}say(D.find(d=>d[0]==$('cls').value)[3]+'，充满后按住冲刺')}
-function add(x){S.n++;S.mons.push({x,hp:S.n%4==0?3:1,big:S.n%4==0,red:0,done:false})}
-const stage=()=>C.st?C.st.filter(v=>S.k>=v).pop()||0:0,ready=()=>C.cd?S.cd<=0:C.run?S.runT>=C.run:C.st?stage()>0:S.k>=C.need,ahead=r=>S.mons.filter(m=>m.x>S.x+4&&m.x-S.x<=r);
-const buffT=()=>C.t=='speed'||C.t=='combo'||C.t=='combo3';
-function kill(m,sk){const i=S.mons.indexOf(m);if(i<0)return;S.mons.splice(i,1);S.kill++;if(sk)S.sk++;let c=1;if(S.c3>0){c=3;S.c3--}else if(!sk&&C.need)S.k=Math.min(C.need,S.k+1);S.combo+=c;S.fx.push({x:m.x,t:0,sk});const e=S.mons[S.mons.length-1];add((e?e.x:S.x+100)+R(64,112))}
-function release(m){P.used=true;S.skill=true;const st=stage();if(C.cd)S.cd=C.cd;else if(C.run)S.runT=0;else S.k=0;
- if(C.t=='speed'){S.buff=C.d;S.bv=C.v;say(`技能：速度 +${Math.round((C.v-1)*100)}%，${C.d} 秒`)}
- else if(C.t=='combo'){S.combo+=C.v;S.fx.push({x:S.x,t:0,sk:1});say(`技能：连击 +${C.v}`)}
- else if(C.t=='combo3'){S.c3=C.v;say('技能：接下来 5 次击杀连击 ×3')}
- else if(C.t=='ruler'&&st==6){S.mode='fly';S.fly=3.5;say('技能：光之翼，飞行 3.5 秒')}
- else{const n=C.t=='super'?st:C.t=='ruler'?2:C.v;S.q=S.mons.filter(q=>q.x>=S.x-4).slice(0,n);S.mode='skill';say(C.t=='hit'?'技能：锁定下一只怪，2 倍伤害':`技能：连杀 ${n} 只`)}}
-function down(){if(P.down)return;P.down=true;P.at=S.t;P.used=false;S.press++;$('dash').classList.add('on');
- if(S.mode=='fight'){const m=S.m;if(m.red>0){m.red=0;S.mode='run';kill(m);if(C.need)S.k=Math.min(C.need,C.full?C.need:S.k+2);S.dodge=true;say('红光闪避，反杀，额外充能');return}m.hp--;S.hop=.12;if(m.hp<=0){S.mode='run';kill(m)}return}
- if(S.mode=='run'){const m=ahead(145)[0];if(m){S.m=m;S.mode='dash'}}}
-function up(){P.down=false;S.dodge=false;$('dash').classList.remove('on')}
-function step(dt){S.t+=dt;S.cd=Math.max(0,S.cd-dt);S.buff=Math.max(0,S.buff-dt);S.hop=Math.max(0,(S.hop||0)-dt);shake=Math.max(0,shake-dt);const held=P.down&&S.t-P.at>=.25;
- if(S.mode=='run'){S.x+=26*(S.buff>0?S.bv:1)*dt;S.runT+=dt;
-  if(held&&S.dodge){S.dodge=false;const m=ahead(185)[0];if(m){S.q=[m];S.mode='skill';S.skill=false;say('继续按住：多杀 1 只');return}}
-  if(held&&!P.used){if(ready()){if(buffT()||ahead(185).length)release()}else{P.used=true;shake=.3;say('还没充满，只是普通冲刺')}}
-  const m=S.mons[0];if(m&&S.mode=='run'&&S.x>m.x-9)S.x=m.x-9}
- else if(S.mode=='dash'){S.x+=286*dt;if(S.x>=S.m.x-6){const m=S.m;S.x=m.x-6;if(--m.hp<=0){S.x=m.x;S.mode='run';kill(m)}else{S.mode='fight';S.ft=0}}}
- else if(S.mode=='fight'){const m=S.m;S.ft+=dt;if(!m.done&&S.ft>.7){m.done=true;m.red=.5}if(m.red>0){m.red-=dt;if(m.red<=0)say('错过红光，继续打')}
-  if(held&&!P.used&&ready()){if(C.t=='hit'){P.used=true;if(C.cd)S.cd=C.cd;else S.runT=0;m.hp-=2;S.fx.push({x:m.x,t:0,sk:1});say('技能打在大怪身上，2 倍伤害');if(m.hp<=0){S.mode='run';kill(m,1)}}else if(C.t=='speed')release(),S.mode='fight'}}
- else if(S.mode=='skill'){const m=S.q[0];if(!m){S.mode='run';S.runT=C.run&&S.skill?0:S.runT;S.skill=false}else{S.x+=(S.skill?340:286)*dt;if(S.x>=m.x){S.x=m.x;S.q.shift();const dmg=C.t=='hit'||C.t=='ruler'||!S.skill?2:3;m.hp-=dmg;if(m.hp<=0)kill(m,S.skill);else{S.q=[];S.m=m;S.x=m.x-6;S.mode='fight';S.ft=0;S.skill=false}}}}
- else if(S.mode=='fly'){S.fly-=dt;S.x+=170*dt;for(const m of S.mons.filter(m=>m.x<=S.x+3))kill(m,1);if(S.fly<=0)S.mode='run'}
- S.fx.forEach(f=>f.t+=dt);S.fx=S.fx.filter(f=>f.t<.5)}
+$('cls').innerHTML=D.map(d=>`<option value="${d[0]}">${d[1]}</option>`).join('');$('cls').value='blood';
+const cv=$('cv'),g=cv.getContext('2d'),R=(a,b)=>a+Math.random()*(b-a);let S,C,F,P={down:false,at:0},last=0,auto=false,wait=0;
+const say=t=>$('say').textContent=t,setAuto=v=>{auto=v;if(!v)up();wait=.3;$('auto').setAttribute('aria-pressed',v);$('auto').textContent=v?'停止演示':'自动演示'};
+function reset(){F=D.find(d=>d[0]==$('cls').value);C=F[3];S={x:0,mode:'run',mons:[],t:0,n:0,kill:0,combo:0,acc:0,fx:[],leg:null,hop:0,offer:false};let x=70;for(let i=0;i<10;i++){add(x);x+=R(64,112)}say(Object.keys(C).length?A.filter(a=>C[a[0]]).map(a=>a[1]+' '+fmt(C[a[0]],a[2])).join('，'):'没有加成')}
+function add(x){S.n++;const b=S.n%2==1;S.mons.push({x,big:b,hp:b?6:1,red:0,done:false})}
+const p1=(k)=>1+(C[k]||0)/100,ahead=r=>S.mons.filter(m=>m.x>S.x+4&&m.x-S.x<=r),hits=()=>{S.acc+=p1('atk');const n=Math.floor(S.acc+1e-6);S.acc-=n;return n};
+function kill(m,v){const i=S.mons.indexOf(m);if(i<0)return;S.mons.splice(i,1);S.kill++;S.combo+=1+(C.cmb||0);S.fx.push({x:m.x,t:0,v});const e=S.mons[S.mons.length-1];add((e?e.x:S.x+100)+R(64,112))}
+function go(m,v,step){S.leg={m,v,step,x0:S.x};S.mode='dash'}
+function down(){if(P.down)return;P.down=true;P.at=S.t;$('dash').classList.add('on');
+ if(S.mode=='fight'){const m=S.m;if(m.red>0){m.red=0;S.offer=true;S.x=m.x-26;go(m,true,1);say('红光闪避，反杀：'+F[4]);return}m.hp-=hits();S.hop=.12;if(m.hp<=0){S.mode='run';kill(m)}return}
+ if(S.mode=='run'){const m=ahead(145*p1('rng'))[0];if(m)go(m,false,0)}}
+function up(){P.down=false;$('dash').classList.remove('on')}
+const lim=()=>2*Math.ceil(p1('atk'));
+function step(dt){S.t+=dt;S.hop=Math.max(0,S.hop-dt);
+ if(auto){wait-=dt;if(S.mode=='fight'){const m=S.m;if(P.down)up();else if(m.red>0){if(m.red<.3){down();wait=.9}}else if(wait<=0&&(m.done||m.hp>lim())){down();wait=.22}}else if(S.mode=='run'){if(P.down){if(!S.offer&&S.t-P.at>.1&&wait<=0){up();wait=.35}}else if(wait<=0){down();wait=.1}}}
+ if(S.mode=='run'){S.x+=26*p1('run')*dt;
+  if(S.offer){if(!P.down)S.offer=false;else if(S.t-P.at>=.25){S.offer=false;const m=ahead(185)[0];if(m){m.hp=1;go(m,true,2);say('继续按住，连杀 1 只：'+F[5])}}}
+  const m=S.mons[0];if(m&&S.x>m.x-9)S.x=m.x-9}
+ else if(S.mode=='dash'){const l=S.leg,m=l.m;S.x+=286*dt;if(l.v){if(S.x>=m.x+6){S.x=m.x+6;S.mode='run';S.leg=null;kill(m,true)}}
+  else if(S.x>=m.x-6){S.x=m.x-6;m.hp-=hits();S.leg=null;if(m.hp<=0){S.x=m.x;S.mode='run';kill(m)}else{S.mode='fight';S.m=m;S.ft=0}}}
+ else if(S.mode=='fight'){const m=S.m;if(!m.done&&m.hp<=lim()){S.ft+=dt;if(S.ft>.3){m.done=true;m.red=.5+(C.win||0);m.tot=m.red}}if(m.red>0){m.red-=dt;if(m.red<=0)say('错过红光，继续打')}}
+ S.fx.forEach(f=>f.t+=dt);S.fx=S.fx.filter(f=>f.t<.55)}
+const lin=(x1,y1,x2,y2,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.stroke()},arc=(x,y,r,a,b,w,c)=>{g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.arc(x,y,r,a,b);g.stroke()};
+function variant(k,c,px,py,tx,G,p,st){ // 冲刺途中的职业画法
+ const d=tx-px;g.lineCap='round';
+ if(k=='bolt'){for(let i=0;i<st;i++){g.fillStyle=c;g.beginPath();g.arc(px+Math.max(18,d*(.35+p*.6)),py-28+(i?12:-6),7,0,7);g.fill()}}
+ if(k=='rush')for(let i=0;i<5;i++)lin(px-30-i*16,py-6-i*8,px-6-i*10,py-6-i*8,3,c);
+ if(k=='lance'){lin(px-10,py-24,px+64,py-24,5,c);lin(px+40,py-34,px+66,py-24,3,c);lin(px+40,py-14,px+66,py-24,3,c)}
+ if(k=='shield')arc(px+22,py-24,26,-1.2,1.2,8,c);
+ if(k=='arrow'||k=='volley')for(let i=0;i<(k=='volley'?5:1);i++){const y=py-24+(i-(k=='volley'?2:0))*11,x=px+Math.max(24,d*(.4+p*.6));lin(x-26,y,x,y,3,c);lin(x-7,y-5,x,y,3,c);lin(x-7,y+5,x,y,3,c)}
+ if(k=='hound')for(let i=0;i<st;i++){const y=G-10-(i?26:0),x=px+24+p*14;g.fillStyle=c;g.beginPath();g.ellipse(x,y,17,8,0,0,7);g.fill();g.beginPath();g.arc(x+17,y-5,7,0,7);g.fill()}
+ if(k=='spin')arc(px,py-24,36,p*12,p*12+4,7,c);
+ if(k=='link'){for(let i=0;i<8;i++)arc(px+d*i/8,py-26,5,0,7,3,c)}
+ if(k=='wings'&&st==2)for(const s of[-1,1]){g.fillStyle=c;g.globalAlpha=.85;g.beginPath();g.moveTo(px-2,py-28);g.quadraticCurveTo(px-44,py-28+s*52,px-74,py-34+s*30);g.quadraticCurveTo(px-40,py-30+s*14,px-2,py-22);g.fill();g.globalAlpha=1}
+ if(k=='ice')for(let x=px-90;x<px+30;x+=16){g.fillStyle=c;g.beginPath();g.moveTo(x-6,G);g.lineTo(x+2,G-14-((x*7%18)+18)%18);g.lineTo(x+8,G);g.fill()}
+ if(k=='shadow'){g.globalAlpha=.55;man(px+46,py,c,c,9);g.globalAlpha=1}}
+function burst(k,c,x,G,t){const a=1-t/.55,q=18+t*90;g.globalAlpha=Math.max(0,a);g.lineCap='round';
+ if(k=='smash'){g.strokeStyle=c;g.lineWidth=7;g.beginPath();g.ellipse(x,G,q*1.3,q*.35,0,0,7);g.stroke();lin(x-q*.6,G-4,x-q,G-26,5,c);lin(x+q*.6,G-4,x+q,G-26,5,c)}
+ else if(k=='bolt'||k=='volley')for(let i=0;i<8;i++){const r=i*.785;lin(x+Math.cos(r)*q*.4,G-22+Math.sin(r)*q*.4,x+Math.cos(r)*q*.8,G-22+Math.sin(r)*q*.8,5,c)}
+ else if(k=='ice')for(let i=-2;i<3;i++){g.fillStyle=c;g.beginPath();g.moveTo(x+i*15-8,G);g.lineTo(x+i*19,G-60+Math.abs(i)*14);g.lineTo(x+i*15+8,G);g.fill()}
+ else if(k=='shield')arc(x,G-24,q*.8,-1.3,1.3,9,c);
+ else if(k=='lance'||k=='shadow'||k=='blink')lin(x-q*1.4,G-24,x+q*1.4,G-24,6,c);
+ else if(k=='hound'){lin(x-16,G-46,x,G-22,6,c);lin(x+16,G-46,x,G-22,6,c);lin(x-16,G,x,G-22,6,c);lin(x+16,G,x,G-22,6,c)}
+ else arc(x,G-24,q*.75,-2.4,1.2,9,c);
+ g.globalAlpha=1}
+function man(px,py,body,arm,lean,run=0,fast=true){g.lineCap='round';lin(px,py-16,px-run-(fast?12:0),py-2,7,body);lin(px,py-16,px+run-(fast?5:0),py-2,7,body);lin(px,py-16,px+lean*.6,py-32,7,body);lin(px+lean*.5,py-27,px+lean+16,py-30,4,arm);g.fillStyle=body;g.beginPath();g.arc(px+lean*.8,py-42,7.5,0,7);g.fill()}
 function draw(){const r=cv.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),W=r.width,H=r.height;if(cv.width!=Math.round(W*d)||cv.height!=Math.round(H*d)){cv.width=Math.round(W*d);cv.height=Math.round(H*d)}g.setTransform(d,0,0,d,0,0);
- const z=W/(W<600?250:430),cx=S.x-W/z*.2,X=x=>(x-cx)*z,G=H-62,T=(t,x,y,s,c,a='left')=>{g.font=`600 ${s}px system-ui,"Microsoft YaHei",sans-serif`;g.fillStyle=c;g.textAlign=a;g.fillText(t,x,y)};
- g.fillStyle='#07191f';g.fillRect(0,0,W,H);g.fillStyle='#0d2730';for(let i=Math.floor(cx/70)-1;i<cx/70+W/z/50;i++){const h=60+((i*37%50)+50)%50;g.fillRect(X(i*70+cx*.5%70),G-h-20,26*z,h+20)}g.fillStyle='#16414d';g.fillRect(0,G,W,H-G);g.fillStyle='#1f5563';for(let i=Math.floor(cx/20);i<cx/20+W/z/20+1;i++)g.fillRect(X(i*20),G,2,8);
- for(const m of S.mons){const x=X(m.x);if(x<-40||x>W+40)continue;const s=m.big?23:15;g.fillStyle=m.red>0?'#ff4556':m.big?'#c98a5a':'#8fb0a4';g.beginPath();g.roundRect(x-s,G-s*1.7,s*2,s*1.7,[s*.9,s*.9,4,4]);g.fill();g.fillStyle='#07191f';g.fillRect(x-s*.5,G-s*1.05,4,5);g.fillRect(x+s*.2,G-s*1.05,4,5);if(m.big)T(m.red>0?'按！':m.hp,x,G-s*1.7-8,16,m.red>0?'#ff9aa3':'#f0dccb','center')}
- for(const f of S.fx){g.strokeStyle=f.sk?`rgba(92,198,218,${1-f.t*2})`:`rgba(238,246,248,${1-f.t*2})`;g.lineWidth=f.sk?5:3;const x=X(f.x),q=16+f.t*70;g.beginPath();g.moveTo(x-q,G-20+q*.5);g.lineTo(x+q,G-20-q*.5);g.stroke()}
- const px=X(S.x),fast=S.mode=='dash'||S.mode=='skill'||S.mode=='fly',py=G-(S.mode=='fly'?34:0);if(fast||S.buff>0){const L=fast?110:46;const q=g.createLinearGradient(px-L,0,px,0);q.addColorStop(0,'rgba(92,198,218,0)');q.addColorStop(1,S.mode=='dash'?'rgba(238,246,248,.7)':'rgba(92,198,218,.85)');g.fillStyle=q;g.fillRect(px-L,py-32,L,26)}
- const run=S.mode=='run'?Math.sin(S.t*14)*7:0,lean=fast?9:S.hop>0?12:3;g.strokeStyle='#eef6f8';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(px,py-16);g.lineTo(px-run-(fast?12:0),py-2);g.moveTo(px,py-16);g.lineTo(px+run-(fast?5:0),py-2);g.moveTo(px,py-16);g.lineTo(px+lean*.6,py-32);g.stroke();g.lineWidth=4;g.strokeStyle='#5cc6da';g.beginPath();g.moveTo(px+lean*.5,py-27);g.lineTo(px+lean+16,py-30);g.stroke();g.fillStyle='#eef6f8';g.beginPath();g.arc(px+lean*.8,py-42,7.5,0,7);g.fill();
- if(P.down){const p=Math.min(1,(S.t-P.at)/.25);g.fillStyle='#24505c';g.fillRect(px-22,py-66,44,6);g.fillStyle=p>=1?'#5cc6da':'#eef6f8';g.fillRect(px-22,py-66,44*p,6)}
- T(`按键 ${S.press} · 击杀 ${S.kill}（技能 ${S.sk}）· 连击 ${S.combo}`,14,26,14,'#c5d9de');if(S.buff>0)T(`加速 ${S.buff.toFixed(1)} 秒`,14,48,14,'#5cc6da');if(S.c3>0)T(`连击 ×3 还剩 ${S.c3} 次`,14,48,14,'#5cc6da');
- const ok=ready(),p=C.cd?1-S.cd/C.cd:C.run?Math.min(1,S.runT/C.run):S.k/C.need,rx=W-52+(shake>0?Math.sin(shake*60)*4:0),ry=54;g.lineCap='butt';g.lineWidth=8;g.strokeStyle='#24505c';g.beginPath();g.arc(rx,ry,34,0,7);g.stroke();g.strokeStyle=ok?'#5cc6da':'#9fc0c8';g.beginPath();g.arc(rx,ry,34,-Math.PI/2,-Math.PI/2+Math.PI*2*Math.max(0,p));g.stroke();if(C.st){g.strokeStyle='#07191f';g.lineWidth=10;for(const v of C.st){const a=-Math.PI/2+Math.PI*2*v/C.need;g.beginPath();g.arc(rx,ry,34,a-.05,a+.05);g.stroke()}}
- if(ok&&!C.st||p>=1){g.fillStyle='rgba(92,198,218,.2)';g.beginPath();g.arc(rx,ry,30,0,7);g.fill()}T(C.cd?(ok?'可放':S.cd.toFixed(1)):C.run?(ok?'可放':(C.run-S.runT).toFixed(1)):ok&&!C.st?'可放':`${S.k}/${C.need}`,rx,ry+6,16,'#eef6f8','center')}
-function frame(n){let dt=Math.min(.05,(n-last)/1000||0);last=n;const vis=cv.getBoundingClientRect().bottom>0;if(vis){step(dt);draw()}requestAnimationFrame(frame)}
-const b=$('dash');for(const e of[b,cv]){e.addEventListener('pointerdown',x=>{x.preventDefault();if(e==b)b.focus({preventScroll:true});try{e.setPointerCapture(x.pointerId)}catch(_){}down()});for(const u of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(u,up);e.addEventListener('contextmenu',x=>x.preventDefault())}
-b.addEventListener('keydown',x=>{if(x.code=='Space'||x.code=='Enter'){x.preventDefault();if(!x.repeat)down()}});b.addEventListener('keyup',up);b.addEventListener('blur',up);addEventListener('blur',up);
-$('cls').onchange=reset;$('fill').onclick=()=>{if(C.cd)S.cd=0;else if(C.run)S.runT=C.run;else S.k=C.need;say('充满了，按住冲刺试试')};
-reset();S.k=3;self.__sim={get S(){return S},down,up,step,set(id){$('cls').value=id;reset()},D};requestAnimationFrame(frame);
+ const z=W/(W<600?230:380),cx=S.x-W/z*.28,Q=x=>(x-cx)*z,G=H-62,T=(t,x,y,s,c,a='left')=>{g.font=`600 ${s}px system-ui,"Microsoft YaHei",sans-serif`;g.fillStyle=c;g.textAlign=a;g.fillText(t,x,y)};
+ g.fillStyle='#07191f';g.fillRect(0,0,W,H);g.fillStyle='#0d2730';for(let i=Math.floor(cx/70)-1;i<cx/70+W/z/70+1;i++){const h=60+((i*37%50)+50)%50;g.fillRect(Q(i*70),G-h-20,26*z,h+20)}g.fillStyle='#16414d';g.fillRect(0,G,W,H-G);
+ for(const m of S.mons){const x=Q(m.x);if(x<-40||x>W+40)continue;const s=m.big?23:15;g.fillStyle=m.red>0?'#ff4556':m.big?'#c98a5a':'#8fb0a4';g.beginPath();g.roundRect(x-s,G-s*1.7,s*2,s*1.7,[s*.9,s*.9,4,4]);g.fill();g.fillStyle='#07191f';g.fillRect(x-s*.5,G-s*1.05,4,5);g.fillRect(x+s*.2,G-s*1.05,4,5);if(m.big)T(m.red>0?'按住！':Math.max(1,Math.ceil(m.hp)),x,G-s*1.7-10,16,m.red>0?'#ff9aa3':'#f0dccb','center');if(m.red>0){g.fillStyle='#ff4556';g.fillRect(x-24,G-s*1.7-6,48*m.red/m.tot,4)}}
+ for(const f of S.fx)burst(f.v?F[7]:'slash',f.v?F[8]:'#c5d9de',Q(f.x),G,f.t);
+ const px=Q(S.x),l=S.leg,fast=S.mode=='dash',v=l&&l.v,p=l?Math.max(0,Math.min(1,(S.x-l.x0)/(l.m.x-l.x0||1))):0,py=G-(v&&F[7]=='smash'?Math.sin(p*3.1)*56:v&&F[7]=='wings'&&l.step==2?22:0);
+ if(fast){const L=v?130:90,q=g.createLinearGradient(px-L,0,px,0);q.addColorStop(0,'rgba(0,0,0,0)');q.addColorStop(1,v?F[8]:'#9fb7bd');g.globalAlpha=.6;g.fillStyle=q;g.fillRect(px-L,py-32,L,26);g.globalAlpha=1}
+ if(v)variant(F[7],F[8],px,py,Q(l.m.x),G,p,l.step);
+ if(!(v&&F[7]=='blink'&&p>.2&&p<.85))man(px,py,'#eef6f8',F[8],fast?9:S.hop>0?12:3,S.mode=='run'?Math.sin(S.t*14*p1('run'))*7:0,fast);
+ if(P.down){const h=Math.min(1,(S.t-P.at)/.25);g.fillStyle='#24505c';g.fillRect(px-22,py-68,44,6);g.fillStyle=h>=1?'#5cc6da':'#eef6f8';g.fillRect(px-22,py-68,44*h,6)}
+ T(`击杀 ${S.kill} · 连击 ${S.combo}`,14,26,14,'#c5d9de');if(v)T(l.step==1?'反杀':'连杀',W-16,30,18,F[8],'right')}
+function frame(n){const dt=Math.min(.05,(n-last)/1000||0);last=n;if(cv.getBoundingClientRect().bottom>0){step(dt);draw()}requestAnimationFrame(frame)}
+const b=$('dash'),man1=f=>{if(auto)setAuto(false);f()};for(const e of[b,cv]){e.addEventListener('pointerdown',x=>{x.preventDefault();if(e==b)b.focus({preventScroll:true});try{e.setPointerCapture(x.pointerId)}catch(_){}man1(down)});for(const u of['pointerup','pointercancel','lostpointercapture'])e.addEventListener(u,()=>{if(!auto)up()});e.addEventListener('contextmenu',x=>x.preventDefault())}
+b.addEventListener('keydown',x=>{if(x.code=='Space'||x.code=='Enter'){x.preventDefault();if(!x.repeat)man1(down)}});b.addEventListener('keyup',()=>{if(!auto)up()});b.addEventListener('blur',()=>{if(!auto)up()});addEventListener('blur',()=>{if(!auto)up()});
+$('cls').onchange=()=>{up();reset()};$('auto').onclick=()=>setAuto(!auto);
+reset();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setAuto(true);
+self.__sim={get S(){return S},step,draw,setAuto,set(id){$('cls').value=id;up();reset()},D};requestAnimationFrame(frame);
 }</script></body></html>

@@ -4,4 +4,4 @@
 
 网页：https://zigaziz.github.io/dash-player-feedback/ （英文：`?lang=en`）
 
-长按冲刺放技能设计稿（待确认，可试玩示意）：https://zigaziz.github.io/dash-player-feedback/hold-skill/
+职业属性与击杀链动作设计稿（待确认，可试玩示意）：https://zigaziz.github.io/dash-player-feedback/hold-skill/
